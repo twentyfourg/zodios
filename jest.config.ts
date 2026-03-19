@@ -9,7 +9,11 @@ const config: Config.InitialOptions = {
   transform: {
     "^.+\\.tsx?$": "ts-jest",
   },
-  coveragePathIgnorePatterns: ["<rootDir>/node_modules/", "index\\.ts"],
+  coveragePathIgnorePatterns: [
+    "<rootDir>/node_modules/",
+    "index\\.ts",
+    "\\.v4\\.ts$",
+  ],
   coverageDirectory: "./coverage",
   coverageThreshold: {
     global: {

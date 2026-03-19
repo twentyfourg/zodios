@@ -1,20 +1,44 @@
 {
-  "name": "@zodios/core",
+  "name": "@twentyfourg/zodios-core",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/twentyfourg/zodios"
+  },
   "description": "Typescript API client with autocompletion and zod validations",
-  "version": "10.9.6",
+  "version": "10.0.0-rc1",
   "main": "lib/index.js",
   "module": "lib/index.mjs",
   "typings": "lib/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "v4": ["lib/index.v4.d.ts"],
+      "lib/*.types": ["lib/*.types.d.ts"],
+      "lib/*.types.v4": ["lib/*.types.v4.d.ts"]
+    }
+  },
   "exports": {
     ".": {
       "import": "./lib/index.mjs",
       "require": "./lib/index.js",
       "types": "./lib/index.d.ts"
     },
+    "./v4": {
+      "import": "./lib/index.v4.mjs",
+      "require": "./lib/index.v4.js",
+      "types": "./lib/index.v4.d.ts"
+    },
     "./lib/*.types": {
       "import": "./lib/*.types.mjs",
       "require": "./lib/*.types.js",
       "types": "./lib/*.types.d.ts"
+    },
+    "./lib/*.types.v4": {
+      "import": "./lib/*.types.v4.mjs",
+      "require": "./lib/*.types.v4.js",
+      "types": "./lib/*.types.v4.d.ts"
     },
     "./package.json": "./package.json"
   },
@@ -42,6 +66,8 @@
     "prebuild": "rimraf lib",
     "example": "ts-node examples/jsonplaceholder.ts",
     "example:dev.to": "ts-node examples/dev.to/example.ts",
+    "example:v4": "ts-node examples/v4/jsonplaceholder.ts",
+    "example:dev.to:v4": "ts-node examples/v4/dev.to/example.ts",
     "major-rc": "npm version premajor --preid=rc",
     "minor-rc": "npm version preminor --preid=rc",
     "patch-rc": "npm version prepatch --preid=rc",
@@ -51,7 +77,7 @@
   },
   "peerDependencies": {
     "axios": "^0.x || ^1.0.0",
-    "zod": "^3.x"
+    "zod": "^3.25.0 || ^4.0.0"
   },
   "devDependencies": {
     "@jest/types": "29.6.3",
@@ -69,6 +95,6 @@
     "ts-node": "10.9.1",
     "tsup": "6.3.0",
     "typescript": "5.2.2",
-    "zod": "3.22.4"
+    "zod": "^3.25.0"
   }
 }

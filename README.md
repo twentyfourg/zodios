@@ -55,6 +55,7 @@ It's an axios compatible API client and an optional expressJS compatible API ser
 - [Install](#install)
   - [Client and api definitions :](#client-and-api-definitions-)
   - [Server :](#server-)
+- [Migrating to Zod V4](#migrating-to-zod-v4)
 - [How to use it on client side ?](#how-to-use-it-on-client-side-)
   - [Declare your API with zodios](#declare-your-api-with-zodios)
   - [API definition format](#api-definition-format)
@@ -77,6 +78,13 @@ or
 > yarn add @zodios/core
 ```
 
+For Zod 4 incremental migration, switch your imports to `@zodios/core/v4` and `zod/v4`.
+
+```ts
+import { Zodios } from "@zodios/core/v4";
+import { z } from "zod/v4";
+```
+
 ## Server :
   
 ```bash
@@ -88,6 +96,106 @@ or
 ```bash
 > yarn add @zodios/core @zodios/express
 ```
+
+# Migrating to Zod V4
+
+Zodios supports a progressive migration path from Zod 3 to Zod 4 by using versioned entrypoints. The intent is to let teams migrate route block by route block instead of forcing a full rewrite in one pass.
+
+- Keep existing Zod 3 code on `@zodios/core` and `zod`
+- Move migrated code to `@zodios/core/v4` and `zod/v4`
+- If you also use server helpers, mirror that split with `@zodios/express` and `@zodios/express/v4`
+- If you generate OpenAPI, do the same with `@zodios/openapi` and `@zodios/openapi/v4`
+
+## Recommended progressive migration flow
+
+1. Upgrade to a Zod version that exposes both entrypoints, such as `zod@^3.25.0`.
+2. Leave existing route blocks and API definitions on the v3 imports.
+3. Pick one route block to migrate, for example `meter.api.ts`.
+4. Change only that block's imports to `@zodios/core/v4` and `zod/v4`.
+5. If that route block uses server helpers, point its route module at a duplicated v4 context created with `@zodios/express/v4`.
+6. Split your aggregated API definitions into `v3Apis` and `v4Apis`.
+7. Register migrated route blocks through a separate v4 router instead of mixing v3 and v4 API arrays together.
+6. Repeat route block by route block until the project is fully on v4.
+
+## Server pattern: duplicate context, split routing
+
+On the server side, the important idea is to split at the router boundary. Keep one context for v3 routes and another for v4 routes:
+
+```ts
+import { zodiosContext } from "@zodios/express";
+import { zodiosContext as zodiosContextV4 } from "@zodios/express/v4";
+import { z } from "zod";
+import { z as z4 } from "zod/v4";
+
+import { v3Apis, v4Apis } from "./api";
+
+const context = zodiosContext(
+  z.object({
+    user: z.object({
+      accountId: z.string(),
+      email: z.string(),
+    }),
+  })
+);
+
+const contextV4 = zodiosContextV4(
+  z4.object({
+    user: z4.object({
+      accountId: z4.string(),
+      email: z4.string(),
+    }),
+  })
+);
+
+const v3Router = context.router(v3Apis);
+const v4Router = contextV4.router(v4Apis);
+
+app.use(v3Router);
+app.use(v4Router);
+```
+
+In practice, the pattern is:
+
+- keep existing `.api.ts` files on v3
+- migrate one `.api.ts` file to v4
+- point that route module at the v4 context
+- keep v3 and v4 routers mounted side by side
+
+This keeps the migration local to the route block you are touching. A route group like `message`, `meter`, or `insights` can move independently as long as you do not combine v3 and v4 endpoint definitions before router creation.
+
+For example, split your aggregated API definitions by version:
+
+```ts
+import message from "./message.api";
+import question from "./question.api";
+import meter from "./meter.api";
+
+export const v3Apis = [
+  ...message,
+  ...question,
+];
+
+export const v4Apis = [
+  ...meter,
+];
+```
+
+## OpenAPI during migration
+
+If you generate documentation, build your v3 and v4 OpenAPI documents separately during the migration window, then merge the plain JSON output if you still want one combined docs endpoint. In other words:
+
+- `@zodios/openapi` should build docs for `v3Apis`
+- `@zodios/openapi/v4` should build docs for `v4Apis`
+- merge the resulting documents after generation, not before
+
+A full migration is also completely valid. If the developer doing the work is comfortable updating all schemas, route registrations, and supporting packages in one pass, they can switch the whole project directly to the `/v4` entrypoints instead of running both versions side by side.
+
+## Common pitfalls
+
+- Do not merge v3 and v4 endpoint arrays into one `apis` array and pass that to a single router or OpenAPI builder. Split first, then register/build separately.
+- If you duplicate contexts, keep each route module on the matching context. A v4 API block should be registered through the v4 context.
+- Be careful with route-level middleware. If a migrated router adds auth middleware with `router.use(...)` and no path, that middleware may apply more broadly than intended once the router is mounted.
+- If TypeScript reports non-portable inferred types when using linked local packages, add explicit annotations for exported aggregated API arrays or cast route module exports to plain Express `Router` at the module boundary.
 
 # How to use it on client side ?
 
