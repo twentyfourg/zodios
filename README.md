@@ -1,3 +1,16 @@
+ # Maintenace Disclaimer
+
+This repo is not intended to replace the official zod package. This is an internal fork to patch security noitces and add support for zodv4.
+
+If you're a maintainer from zod and somehow make it here, 24G claims no comercial ownership of added code. We would be happy to provide any and all of our changes free of charge and with no IP limitations if they seem useful.
+
+## Changes from last published Zod version
+- Add `/v4` export path for all public methods that support Zod v4.
+- Dropped support for Axios `<1.0.0`.
+- Security updates
+
+# Original README
+
  <h1 align="center">Zodios</h1>
  <p align="center">
    <a href="https://github.com/ecyrbe/zodios">
@@ -11,11 +24,11 @@
  </p>
  
  <p align="center">
-   <a href="https://www.npmjs.com/package/@zodios/core">
-   <img src="https://img.shields.io/npm/v/@zodios/core.svg" alt="langue typescript">
+  <a href="https://github.com/twentyfourg/zodios/packages">
+  <img src="https://img.shields.io/badge/GitHub%20Packages-%40twentyfourg%2Fzodios--core-blue" alt="langue typescript">
    </a>
-   <a href="https://www.npmjs.com/package/@zodios/core">
-   <img alt="npm" src="https://img.shields.io/npm/dw/@zodios/core">
+  <a href="https://github.com/twentyfourg/zodios/packages">
+  <img alt="registry" src="https://img.shields.io/badge/registry-GitHub%20Packages-blue">
    </a>
    <a href="https://github.com/ecyrbe/zodios/blob/main/LICENSE">
     <img alt="GitHub" src="https://img.shields.io/github/license/ecyrbe/zodios">   
@@ -69,50 +82,50 @@ It's an axios compatible API client and an optional expressJS compatible API ser
 ## Client and api definitions :
 
 ```bash
-> npm install @zodios/core
+> npm install @twentyfourg/zodios-core
 ```
 
 or
 
 ```bash
-> yarn add @zodios/core
+> yarn add @twentyfourg/zodios-core
 ```
 
-For Zod 4 incremental migration, switch your imports to `@zodios/core/v4` and `zod/v4`.
+For Zod 4 incremental migration, switch your imports to `@twentyfourg/zodios-core/v4` and `zod/v4`.
 
 ```ts
-import { Zodios } from "@zodios/core/v4";
+import { Zodios } from "@twentyfourg/zodios-core/v4";
 import { z } from "zod/v4";
 ```
 
 ## Server :
   
 ```bash
-> npm install @zodios/core @zodios/express
+> npm install @twentyfourg/zodios-core @twentyfourg/zodios-express
 ```
 
 or
 
 ```bash
-> yarn add @zodios/core @zodios/express
+> yarn add @twentyfourg/zodios-core @twentyfourg/zodios-express
 ```
 
 # Migrating to Zod V4
 
 Zodios supports a progressive migration path from Zod 3 to Zod 4 by using versioned entrypoints. The intent is to let teams migrate route block by route block instead of forcing a full rewrite in one pass.
 
-- Keep existing Zod 3 code on `@zodios/core` and `zod`
-- Move migrated code to `@zodios/core/v4` and `zod/v4`
-- If you also use server helpers, mirror that split with `@zodios/express` and `@zodios/express/v4`
-- If you generate OpenAPI, do the same with `@zodios/openapi` and `@zodios/openapi/v4`
+- Keep existing Zod 3 code on `@twentyfourg/zodios-core` and `zod`
+- Move migrated code to `@twentyfourg/zodios-core/v4` and `zod/v4`
+- If you also use server helpers, mirror that split with `@twentyfourg/zodios-express` and `@twentyfourg/zodios-express/v4`
+- If you generate OpenAPI, do the same with `@twentyfourg/zodios-openapi` and `@twentyfourg/zodios-openapi/v4`
 
 ## Recommended progressive migration flow
 
 1. Upgrade to a Zod version that exposes both entrypoints, such as `zod@^3.25.0`.
 2. Leave existing route blocks and API definitions on the v3 imports.
 3. Pick one route block to migrate, for example `meter.api.ts`.
-4. Change only that block's imports to `@zodios/core/v4` and `zod/v4`.
-5. If that route block uses server helpers, point its route module at a duplicated v4 context created with `@zodios/express/v4`.
+4. Change only that block's imports to `@twentyfourg/zodios-core/v4` and `zod/v4`.
+5. If that route block uses server helpers, point its route module at a duplicated v4 context created with `@twentyfourg/zodios-express/v4`.
 6. Split your aggregated API definitions into `v3Apis` and `v4Apis`.
 7. Register migrated route blocks through a separate v4 router instead of mixing v3 and v4 API arrays together.
 6. Repeat route block by route block until the project is fully on v4.
@@ -122,8 +135,8 @@ Zodios supports a progressive migration path from Zod 3 to Zod 4 by using versio
 On the server side, the important idea is to split at the router boundary. Keep one context for v3 routes and another for v4 routes:
 
 ```ts
-import { zodiosContext } from "@zodios/express";
-import { zodiosContext as zodiosContextV4 } from "@zodios/express/v4";
+import { zodiosContext } from "@twentyfourg/zodios-express";
+import { zodiosContext as zodiosContextV4 } from "@twentyfourg/zodios-express/v4";
 import { z } from "zod";
 import { z as z4 } from "zod/v4";
 
@@ -184,8 +197,8 @@ export const v4Apis = [
 
 If you generate documentation, build your v3 and v4 OpenAPI documents separately during the migration window, then merge the plain JSON output if you still want one combined docs endpoint. In other words:
 
-- `@zodios/openapi` should build docs for `v3Apis`
-- `@zodios/openapi/v4` should build docs for `v4Apis`
+- `@twentyfourg/zodios-openapi` should build docs for `v3Apis`
+- `@twentyfourg/zodios-openapi/v4` should build docs for `v4Apis`
 - merge the resulting documents after generation, not before
 
 A full migration is also completely valid. If the developer doing the work is comfortable updating all schemas, route registrations, and supporting packages in one pass, they can switch the whole project directly to the `/v4` entrypoints instead of running both versions side by side.
@@ -206,7 +219,7 @@ For an almost complete example on how to use zodios and how to split your APIs d
 Here is an example of API declaration with Zodios.
   
 ```typescript
-import { Zodios } from "@zodios/core";
+import { Zodios } from "@twentyfourg/zodios-core";
 import { z } from "zod";
 
 const apiClient = new Zodios(
@@ -289,7 +302,7 @@ Check out the [full documentation](https://www.zodios.org) or following shortcut
 # Ecosystem
 
 - [openapi-zod-client](https://github.com/astahmer/openapi-zod-client): generate a zodios client from an openapi specification
-- [@zodios/express](https://github.com/ecyrbe/zodios-express): full end to end type safety like tRPC, but for REST APIs
+- [@twentyfourg/zodios-express](https://github.com/twentyfourg/zodios-express): full end to end type safety like tRPC, but for REST APIs
 - [@zodios/plugins](https://github.com/ecyrbe/zodios-plugins) : some plugins for zodios
 - [@zodios/react](https://github.com/ecyrbe/zodios-react) : a react-query wrapper for zodios
 - [@zodios/solid](https://github.com/ecyrbe/zodios-solid) : a solid-query wrapper for zodios
